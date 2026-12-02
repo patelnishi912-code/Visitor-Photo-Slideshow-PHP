@@ -1,0 +1,1 @@
+</main><footer>Moments Wall · Shared with permission</footer><script src="<?=$asset?>assets/js/app.js"></script></body></html>

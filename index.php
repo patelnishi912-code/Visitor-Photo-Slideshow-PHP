@@ -1,0 +1,12 @@
+<?php require_once __DIR__.'/includes/functions.php'; if(!empty($_SESSION['visitor_id']))go('visitor/gallery.php');$err='';
+if($_SERVER['REQUEST_METHOD']==='POST'){check_csrf();$n=trim((string)($_POST['name']??''));$em=strtolower(trim((string)($_POST['email']??'')));
+if($n===''||mb_strlen($n)>100||!filter_var($em,FILTER_VALIDATE_EMAIL)||empty($_POST['ack']))$err='Enter a valid name and email, and accept the privacy notice.';
+else{$q=db()->prepare('SELECT id FROM visitors WHERE email=?');$q->execute([$em]);$id=$q->fetchColumn();
+if($id){db()->prepare('UPDATE visitors SET full_name=? WHERE id=?')->execute([$n,$id]);}else{db()->prepare('INSERT INTO visitors(full_name,email) VALUES(?,?)')->execute([$n,$em]);$id=db()->lastInsertId();}
+session_regenerate_id(true);$_SESSION['visitor_id']=(int)$id;flash('Welcome back! Your gallery is ready.');go('visitor/gallery.php');}}
+$title='Welcome';$asset='';require 'includes/header.php';?>
+<section class="hero"><div><small>YOUR COMMUNITY PHOTO WALL</small><h1>Every moment<br><em>deserves a place.</em></h1><p>Share your event photos and see the community gallery come to life on the big screen.</p><div class="ticks">✓ Easy photo sharing　 ✓ Personal gallery　 ✓ Consent-first display</div></div>
+<div class="panel"><div class="symbol">✦</div><h2>Join the moments wall</h2><p class="muted">Use the same email address whenever you return.</p><?php if($err):?><div class="alert error"><?=e($err)?></div><?php endif;?>
+<form method="post" class="stack"><input type="hidden" name="csrf" value="<?=e(csrf())?>"><label>Your name<input name="name" maxlength="100" required placeholder="Your name"></label><label>Email address<input type="email" name="email" maxlength="190" required placeholder="you@example.com"></label><label class="check"><input type="checkbox" name="ack" required> I understand only photos I consent to share and that are approved by an admin appear publicly.</label><button class="btn">Continue to my gallery →</button></form><p class="tiny">Email is used as your visitor identifier. This demo does not verify email ownership.</p></div></section>
+<section class="features"><article><b>▧</b><h3>Upload together</h3><p>Add up to 10 images at a time.</p></article><article><b>◉</b><h3>Choose what appears</h3><p>Public display requires your consent and admin approval.</p></article><article><b>⌁</b><h3>Watch the wall</h3><p>Approved photos rotate on the event screen.</p></article></section>
+<?php require 'includes/footer.php';?>
